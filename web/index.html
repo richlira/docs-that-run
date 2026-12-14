@@ -426,7 +426,7 @@ function replay(vel = 1, events = all, sample = FIXTURE) {
   const F = frames(events); let at = 0; const t0 = Date.now();
   paint(reduce([]));
   const tick = setInterval(() => { $('reloj').textContent = mmss((Date.now() - t0) * vel / 1000); }, 250); timers.push(tick);
-  F.forEach((f, i) => { at += f._wait / vel; timers.push(setTimeout(() => {
+  F.forEach((f, i) => { at += i === 0 ? 300 : f._wait / vel; timers.push(setTimeout(() => {
     const shown = F.slice(0, i + 1).filter((x, j) => !x._partial || j === i);
     paint(reduce(shown), { clock: true });
     if (i === F.length - 1) { clearInterval(tick); replaying = false; document.body.dataset.done = '1'; if (sample) setMode('Sample data · made up', ''); else startLive(); }
