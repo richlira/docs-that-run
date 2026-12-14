@@ -140,7 +140,7 @@ button.sec { background:var(--sand2); color:var(--ink); }
 
   <div class="bar">
     <input id="url" value="" placeholder="https://github.com/owner/repo" aria-label="Repo link" readonly>
-    <button id="correr" title="Replay the run on this page">Run</button>
+    <button id="correr" title="Replay this real run at demo speed">Replay</button>
     <button class="sec" id="rapido" title="Replay at 3x">Replay x3</button>
     <span class="chip" id="sha">@ —</span>
     <span class="chip estado" id="estado">Ready</span>
@@ -244,7 +244,7 @@ function reduce(events) {
         else { const nr = { ...r }; S.rows.push(nr); S.byId[r.id] = nr; }
       }
       S.running = e._running || null;
-      if (k === 6) S.rerun = { counts: d.counts || count(d.results), n: d.results.length };
+      if (k === 6 && !e._partial) S.rerun = { counts: d.counts || count(d.results), n: d.results.length };
     }
     if (k === 6 && e.estado === 'start') { S.boxes++; S.running = 'fails'; for (const r of S.rows) if (r.verdict === 'FAIL') { r.before = 'FAIL'; } }
     if (k === 3 && d.counts) S.counts = d.counts;
@@ -394,7 +394,7 @@ function startLive() {
   setMode('Live · Vercel Board', 'live');
   poller = setInterval(async () => { if (replaying) return; try { all = await load(); const key = all.map((e) => e.id).join(','); if (key !== lastKey) { lastKey = key; paint(reduce(all)); } } catch { setMode('Board unreachable · retrying', ''); } }, 2000);
 }
-$('correr').onclick = () => replay(1);
+$('correr').onclick = () => replay(0.4);
 $('rapido').onclick = () => replay(3);
 (async () => {
   paint(reduce([]));
