@@ -1,0 +1,15 @@
+{
+  "name": "docs-that-run",
+  "private": true,
+  "type": "module",
+  "description": "Docs That Run: run every instruction in a README on a clean Vercel Sandbox, report PASS / FAIL / BLOCKED by exit code, and let Factory Droids propose and review the smallest fix.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node scripts/verify.mjs runs/red-1 && node scripts/verify.mjs runs/muse-1",
+    "extract": "node scripts/extract.mjs",
+    "verify": "node scripts/verify.mjs"
+  }
+}

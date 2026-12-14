@@ -1,0 +1,35 @@
+[
+  {
+    "id": "S1",
+    "src": "README.md:10",
+    "cmd": "git clone https://github.com/richlira/dtr-sample-mixed"
+  },
+  {
+    "id": "S2",
+    "src": "README.md:11",
+    "cmd": "cd dtr-sample-mixed"
+  },
+  {
+    "id": "S3",
+    "src": "README.md:12",
+    "cmd": "export API_KEY=<your-key>",
+    "blocked": {
+      "rule": "placeholder",
+      "why": "BLOCKED: this step has a placeholder you must fill in"
+    }
+  },
+  {
+    "id": "S4",
+    "src": "README.md:13",
+    "cmd": "npm login",
+    "blocked": {
+      "rule": "login",
+      "why": "BLOCKED: this step is an interactive login"
+    }
+  },
+  {
+    "id": "S5",
+    "src": "README.md:19",
+    "cmd": "npm test"
+  }
+]

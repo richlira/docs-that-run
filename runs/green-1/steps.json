@@ -1,0 +1,22 @@
+[
+  {
+    "id": "S1",
+    "src": "README.md:10",
+    "cmd": "git clone https://github.com/richlira/dtr-sample-green"
+  },
+  {
+    "id": "S2",
+    "src": "README.md:11",
+    "cmd": "cd dtr-sample-green"
+  },
+  {
+    "id": "S3",
+    "src": "README.md:12",
+    "cmd": "npm test"
+  },
+  {
+    "id": "S4",
+    "src": "README.md:13",
+    "cmd": "node bin/hello.js Ada"
+  }
+]

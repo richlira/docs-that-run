@@ -1,0 +1,47 @@
+[
+  {
+    "id": "S1",
+    "src": "README.md:46",
+    "cmd": "git clone https://github.com/richlira/muse-charm-skill ~/.claude/skills/muse-charm"
+  },
+  {
+    "id": "S2",
+    "src": "README.md:52",
+    "cmd": "uv run --with playwright playwright install --with-deps chromium"
+  },
+  {
+    "id": "S3",
+    "src": "SKILL.md:50",
+    "cmd": "uv run -q --with playwright --with pillow python ~/.claude/skills/muse-charm/scripts/check.py ~/.claude/skills/muse-charm/examples/sky/index.html"
+  },
+  {
+    "id": "S4",
+    "src": "SKILL.md:50",
+    "cmd": "uv run -q --with playwright --with pillow python ~/.claude/skills/muse-charm/scripts/check.py ~/.claude/skills/muse-charm/examples/run-lalo/index.html"
+  },
+  {
+    "id": "S5",
+    "src": "README.md:60",
+    "cmd": "uv run -q --with playwright --with pillow python ~/.claude/skills/muse-charm/scripts/check.py ~/.claude/skills/muse-charm/templates/app.html"
+  },
+  {
+    "id": "S6",
+    "src": "README.md:60",
+    "cmd": "uv run -q --with playwright --with pillow python ~/.claude/skills/muse-charm/scripts/check.py ~/.claude/skills/muse-charm/templates/game.html"
+  },
+  {
+    "id": "S7",
+    "src": "README.md:60",
+    "cmd": "uv run -q --with playwright --with pillow python ~/.claude/skills/muse-charm/scripts/check.py ~/.claude/skills/muse-charm/templates/probe.html"
+  },
+  {
+    "id": "S8",
+    "src": "README.md:14",
+    "cmd": "(cd ~/.claude/skills/muse-charm && ls SKILL.md charm-spec.md templates/app.html templates/game.html templates/probe.html scripts/check.py refs/prompt-pixo-run.md examples/sky/index.html examples/run-lalo/index.html)"
+  },
+  {
+    "id": "S9",
+    "src": "SKILL.md:50",
+    "cmd": "uv run -q --with playwright --with pillow python ~/.claude/skills/muse-charm/scripts/check.py --help | grep -E -- \"--states|--out\""
+  }
+]

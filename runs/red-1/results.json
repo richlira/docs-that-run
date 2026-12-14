@@ -1,0 +1,85 @@
+{
+  "run": "red-1",
+  "startedAt": "2026-12-13T23:23:11.715Z",
+  "finishedAt": "2026-12-13T23:23:12.385Z",
+  "machine": {
+    "os": "Ubuntu 26.04.1 LTS",
+    "node": "v24.24.0",
+    "arch": "x86_64"
+  },
+  "counts": {
+    "PASS": 3,
+    "FAIL": 2,
+    "BLOCKED": 0
+  },
+  "results": [
+    {
+      "id": "S1",
+      "src": "README.md:10",
+      "cmd": "git clone https://github.com/richlira/dtr-sample-red",
+      "verdict": "PASS",
+      "exit": 0,
+      "ms": 196,
+      "out": [
+        "Cloning into 'dtr-sample-red'..."
+      ]
+    },
+    {
+      "id": "S2",
+      "src": "README.md:11",
+      "cmd": "cd dtr-sample-red",
+      "verdict": "PASS",
+      "exit": 0,
+      "ms": 6,
+      "out": []
+    },
+    {
+      "id": "S3",
+      "src": "README.md:17",
+      "cmd": "npm run build",
+      "verdict": "FAIL",
+      "exit": 1,
+      "ms": 181,
+      "out": [
+        "npm error Missing script: \"build\"",
+        "npm error",
+        "npm error To see a list of scripts, run:",
+        "npm error   npm run",
+        "npm error A complete log of this run can be found in: /vercel/.npm/_logs/2026-12-13T23_23_12_032Z-debug-0.log"
+      ]
+    },
+    {
+      "id": "S4",
+      "src": "README.md:23",
+      "cmd": "npm test",
+      "verdict": "PASS",
+      "exit": 0,
+      "ms": 237,
+      "out": [
+        "> dtr-sample-red@1.1.0 test",
+        "> node --test",
+        "✔ greets with --who (30.570469ms)",
+        "ℹ tests 1",
+        "ℹ suites 0",
+        "ℹ pass 1",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 94.107614"
+      ]
+    },
+    {
+      "id": "S5",
+      "src": "README.md:29",
+      "cmd": "node bin/greet.js --name Ada",
+      "verdict": "FAIL",
+      "exit": 2,
+      "ms": 33,
+      "out": [
+        "greet: unknown option '--name'",
+        "usage: greet [--who NAME]"
+      ]
+    }
+  ]
+}

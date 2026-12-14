@@ -1,0 +1,27 @@
+[
+  {
+    "id": "S1",
+    "src": "README.md:10",
+    "cmd": "git clone https://github.com/richlira/dtr-sample-red"
+  },
+  {
+    "id": "S2",
+    "src": "README.md:11",
+    "cmd": "cd dtr-sample-red"
+  },
+  {
+    "id": "S3",
+    "src": "README.md:17",
+    "cmd": "npm run build"
+  },
+  {
+    "id": "S4",
+    "src": "README.md:23",
+    "cmd": "npm test"
+  },
+  {
+    "id": "S5",
+    "src": "README.md:29",
+    "cmd": "node bin/greet.js --name Ada"
+  }
+]

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs That Run</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%23D97757%22 d=%22M3 3h18v18H3z%22/%3E%3C/svg%3E">
+<meta name="description" content="Docs That Run: every instruction in a README, run on a clean Vercel Sandbox. PASS, FAIL or BLOCKED by exit code; Factory Droids propose and review the smallest fix.">
+<style>
+/* Tokens del kit de Claude Community, repetidos aquí para que el archivo funcione solo. En producción NO se
+   suben los archivos de fuente: se nombra la familia y cae a Georgia donde no esté instalada. */
+:root { --terra:#D97757; --cream:#FAF9F5; --ink:#141413; --sand:#E8E6DC; --sand2:#F0EEE6; --gray:#8F8C84; --body:#3D3C38; --peach:#F0A584; --ok:#3F7D58; --bad:#B3392B;
+  --disp:"Anthropic Serif Display", Georgia, "Times New Roman", serif; --text:"Anthropic Serif Text", Georgia, serif; --sans:"Anthropic Sans Display", "Helvetica Neue", Arial, sans-serif; --mono:ui-monospace, "SF Mono", Menlo, "DejaVu Sans Mono", monospace; }
+* { box-sizing:border-box; }
+html, body { height:100%; }
+body { margin:0; overflow:hidden; background:var(--cream); color:var(--ink); font:14.5px/1.4 var(--text); }
+.app { height:100vh; max-width:1800px; margin:0 auto; padding:14px 26px 12px; display:grid; grid-template-rows:auto auto auto minmax(0,1fr) auto; gap:10px; }
+.lg { width:1em; height:1em; flex:none; }
+.kick { font:600 10.5px/1 var(--sans); letter-spacing:.2em; text-transform:uppercase; color:var(--terra); }
+.kick span { color:var(--gray); }
+
+.hd { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; }
+.ttl { font:500 38px/1 var(--disp); letter-spacing:-.015em; margin-top:7px; }
+.ttl em { color:var(--terra); font-style:italic; }
+.ttl small { font:italic 400 17px/1 var(--text); color:var(--gray); letter-spacing:0; margin-left:12px; }
+.marcas { display:flex; align-items:center; gap:22px; font:600 26px/1 var(--sans); color:#000; padding-bottom:2px; }
+.marcas span { display:flex; align-items:center; gap:10px; }
+.marcas .lg { font-size:40px; }
+.marcas i { color:var(--gray); font-style:normal; font-weight:400; }
+
+.bar { display:flex; align-items:center; gap:8px; }
+.bar input { flex:1; min-width:0; font:13.5px var(--mono); padding:9px 13px; border:1.5px solid var(--sand); border-radius:12px; background:#fff; color:var(--ink); }
+button { font:600 13.5px/1 var(--sans); border:0; border-radius:12px; padding:11px 20px; background:var(--terra); color:#fff; cursor:pointer; }
+button.sec { background:var(--sand2); color:var(--ink); }
+.chip { font:12.5px/1 var(--mono); padding:9px 12px; border-radius:12px; background:var(--sand2); white-space:nowrap; }
+.chip.estado { background:var(--ink); color:var(--cream); font:600 12.5px/1 var(--sans); }
+.mock { border:1.5px dashed var(--terra); color:var(--terra); padding:7px 11px; border-radius:12px; font:600 10px/1 var(--sans); letter-spacing:.14em; text-transform:uppercase; white-space:nowrap; }
+
+.rail { position:relative; }
+.pista { position:relative; height:46px; }
+.cw { --n:0; position:absolute; bottom:1px; left:calc((100% / 9) * (var(--n) + .5)); transform:translateX(-50%); width:60px; transition:left .9s cubic-bezier(.5,0,.3,1); }
+.cw svg { display:block; width:60px; height:auto; overflow:visible; }
+.cw .eye { transform-box:fill-box; transform-origin:center; animation:parpadea 4.2s infinite; }
+@keyframes parpadea { 0%, 93%, 100% { transform:scaleY(1); } 96% { transform:scaleY(.12); } }
+.cw.corre .la { animation:pata .32s steps(2) infinite; }
+.cw.corre .lb { animation:pata .32s steps(2) infinite; animation-delay:-.16s; }
+@keyframes pata { 0% { transform:none; } 50% { transform:translateY(-16px); } }
+.cw.feliz svg { animation:salta .42s ease-in-out infinite alternate; }
+@keyframes salta { to { transform:translateY(-9px); } }
+.say { position:absolute; left:68px; bottom:11px; white-space:nowrap; background:var(--ink); color:var(--cream); font:600 11.5px/1 var(--sans); padding:6px 10px; border-radius:10px 10px 10px 2px; }
+.cw.izq .say { left:auto; right:68px; border-radius:10px 10px 2px 10px; }
+.sts { display:grid; grid-template-columns:repeat(9,1fr); }
+.st { position:relative; text-align:center; }
+.st::before { content:""; position:absolute; top:16px; left:-50%; width:100%; height:2px; background:var(--sand); transition:background .3s; }
+.st:first-child::before { display:none; }
+.dot { width:34px; height:34px; border-radius:50%; border:2px solid var(--sand); background:var(--cream); display:grid; place-items:center; margin:0 auto; font:600 14px/1 var(--sans); color:var(--gray); position:relative; z-index:1; transition:all .3s; }
+.st.done .dot { background:var(--ink); border-color:var(--ink); color:var(--cream); }
+.st.done::before, .st.now::before { background:var(--ink); }
+.st.now .dot { background:var(--terra); border-color:var(--terra); color:#fff; animation:pulso 1.1s infinite; }
+@keyframes pulso { 0% { box-shadow:0 0 0 0 rgba(217,119,87,.5); } 100% { box-shadow:0 0 0 13px rgba(217,119,87,0); } }
+.nm { font:500 17px/1.1 var(--disp); margin-top:6px; }
+.st.now .nm { color:var(--terra); font-style:italic; }
+.who { display:flex; gap:5px; justify-content:center; align-items:center; margin-top:4px; font:600 9.5px/1 var(--sans); letter-spacing:.12em; text-transform:uppercase; color:var(--gray); }
+.who .lg { font-size:14px; }
+
+.cols { display:grid; grid-template-columns:1.2fr .95fr 1.05fr; gap:12px; min-height:0; }
+.panel { background:var(--sand2); border-radius:16px; padding:13px 15px; display:flex; flex-direction:column; min-height:0; min-width:0; }
+.ph { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:7px; }
+.ph b { font:500 12.5px/1 var(--text); color:var(--gray); }
+.row { display:grid; grid-template-columns:26px 84px minmax(0,1fr) 62px 34px; gap:8px; align-items:center; height:25px; padding:0 6px; border-radius:7px; cursor:pointer; }
+.row.sel { background:#fff; }
+.row .id { font:600 12px/1 var(--sans); }
+.row .src { font:11px/1 var(--mono); color:var(--gray); white-space:nowrap; overflow:hidden; }
+.row .cmd { font:12px/1 var(--mono); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.row .t { font:11px/1 var(--mono); color:var(--gray); text-align:right; }
+.badge { font:600 9.5px/1 var(--sans); letter-spacing:.12em; padding:5px 0; border-radius:6px; text-align:center; transition:background .25s; }
+.b-wait { color:var(--gray); background:var(--sand); } .b-run { color:#fff; background:var(--terra); } .b-pass { color:#fff; background:var(--ok); } .b-fail { color:#fff; background:var(--bad); }
+.term { flex:1; min-height:0; overflow:hidden; margin-top:8px; background:var(--ink); color:#E9E6DC; border-radius:12px; padding:9px 12px; font:11.5px/1.42 var(--mono); white-space:pre-wrap; word-break:break-all; }
+.term .h { color:var(--gray); } .term .err { color:var(--peach); } .term .okl { color:#9FD3AE; }
+.feed { flex:1; min-height:0; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; gap:7px; }
+.ev { display:grid; grid-template-columns:38px 15px minmax(0,1fr); gap:8px; align-items:start; font-size:13.5px; line-height:1.3; animation:entra .3s; }
+@keyframes entra { from { opacity:0; transform:translateY(5px); } to { opacity:1; } }
+.ev time { font:11px/1.5 var(--mono); color:var(--gray); }
+.ev .lg { font-size:15px; margin-top:1px; }
+.ev .gl { font:600 10px/1.5 var(--mono); color:var(--ink); }
+.ev b { font:600 10px/1 var(--sans); letter-spacing:.12em; text-transform:uppercase; margin-right:6px; }
+.diff { flex:1; min-height:0; overflow:hidden; margin:0; background:#fff; border-radius:12px; padding:11px 13px; font:11.5px/1.6 var(--mono); white-space:pre-wrap; }
+.diff .vacio { font:italic 14px/1.4 var(--text); color:var(--gray); }
+.diff .mas { background:#DDEBDD; display:block; } .diff .ctx { color:var(--gray); display:block; }
+.kv { display:grid; grid-template-columns:78px minmax(0,1fr); gap:7px 10px; align-items:center; margin-top:11px; font-size:14px; min-height:112px; align-content:start; }
+.kv .k { font:600 9.5px/1 var(--sans); letter-spacing:.14em; text-transform:uppercase; color:var(--gray); }
+.kv .pend { color:var(--gray); font-style:italic; }
+.kv .si { color:var(--ok); font-weight:600; }
+.kv button { padding:8px 16px; }
+
+.ft { display:flex; align-items:center; gap:20px; font:12px/1 var(--mono); color:var(--gray); }
+.flujo { display:flex; align-items:center; gap:7px; color:var(--ink); }
+.flujo .lg { font-size:16px; }
+.ft b { color:var(--ink); font-weight:600; }
+.ft .der { margin-left:auto; display:flex; gap:18px; }
+@media (max-width:1350px) { .ttl small { display:none; } .row { grid-template-columns:26px minmax(0,1fr) 56px 34px; } .row .src { display:none; } }
+</style>
+<style>
+/* Additions to the mockup: BLOCKED badge, removed lines in the diff, live and fixture chips, links. */
+.b-blocked { color:#fff; background:#55534E; }
+.diff .menos { background:#F6DAD4; display:block; }
+.diff .hunk { color:var(--terra); display:block; }
+.diff .nota { font:italic 14px/1.45 var(--text); color:var(--ink); white-space:pre-wrap; }
+.diff .nota b { font:600 10px/1 var(--sans); letter-spacing:.12em; text-transform:uppercase; color:var(--bad); display:block; margin-bottom:8px; font-style:normal; }
+.mock.live { border-style:solid; border-color:var(--ok); color:var(--ok); }
+.mock.replay { border-style:solid; border-color:var(--ink); color:var(--ink); }
+.term .blk { color:#D9C9A3; }
+.kv a { color:var(--terra); font-weight:600; text-decoration:none; }
+.kv .no { color:var(--bad); font-weight:600; }
+.st.skip .dot { background:var(--sand); border-color:var(--sand); color:var(--gray); }
+.st.skip::before { background:var(--sand); }
+.st.skip .nm { color:var(--gray); }
+.ev .txt { overflow:hidden; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; }
+.vacio-feed { font:italic 14px/1.4 var(--text); color:var(--gray); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="lg-vercel" viewBox="0 0 24 24"><path fill="#000000" d="m12 1.608 12 20.784H0Z"/></symbol>
+<symbol id="lg-github" viewBox="0 0 24 24"><path fill="#181717" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+<symbol id="lg-factory" viewBox="75 79 354 347"><path fill="#000000" d="M321.997 150.712C321.401 150.568 320.844 150.299 320.363 149.925C319.883 149.551 319.491 149.08 319.215 148.544C318.938 148.008 318.783 147.42 318.76 146.821C318.738 146.22 318.848 145.624 319.084 145.07C327.226 125.716 330.819 110.23 325.021 103.747C309.666 86.5471 248.085 120.749 228.451 132.333C227.925 132.642 227.337 132.837 226.728 132.903C226.118 132.969 225.501 132.906 224.918 132.719C224.336 132.531 223.801 132.223 223.351 131.815C222.902 131.407 222.548 130.909 222.313 130.356C214.06 111.043 205.384 97.6094 196.589 97.0268C173.279 95.4688 154.491 162.187 148.991 183.932C148.844 184.515 148.57 185.06 148.188 185.528C147.805 185.998 147.323 186.381 146.775 186.651C146.227 186.921 145.626 187.072 145.012 187.094C144.399 187.116 143.788 187.009 143.221 186.778C123.406 178.825 107.545 175.316 100.914 180.98C83.305 195.978 118.315 256.126 130.175 275.304C130.492 275.816 130.692 276.391 130.76 276.987C130.829 277.582 130.765 278.186 130.573 278.755C130.381 279.325 130.065 279.847 129.647 280.286C129.228 280.725 128.718 281.07 128.15 281.298C108.384 289.359 94.6306 297.834 94.0272 306.424C92.439 329.192 160.74 347.544 183.01 352.916C183.605 353.061 184.16 353.33 184.64 353.704C185.118 354.077 185.509 354.548 185.785 355.083C186.061 355.618 186.215 356.205 186.237 356.803C186.26 357.402 186.151 357.998 185.916 358.551C177.773 377.905 174.181 393.398 179.979 399.874C195.334 417.074 256.921 382.877 276.556 371.293C277.081 370.984 277.67 370.789 278.28 370.722C278.889 370.655 279.507 370.717 280.09 370.905C280.673 371.093 281.207 371.402 281.657 371.81C282.106 372.219 282.46 372.717 282.694 373.271C290.947 392.578 299.616 406.012 308.417 406.601C331.728 408.153 350.516 341.44 356.009 319.688C356.157 319.106 356.432 318.562 356.816 318.094C357.2 317.625 357.682 317.243 358.231 316.974C358.779 316.705 359.381 316.554 359.995 316.533C360.608 316.511 361.219 316.619 361.786 316.85C381.601 324.803 397.455 328.304 404.093 322.648C421.702 307.65 386.684 247.495 374.825 228.317C374.51 227.804 374.312 227.229 374.245 226.634C374.177 226.039 374.242 225.436 374.434 224.868C374.626 224.299 374.941 223.777 375.358 223.338C375.775 222.899 376.284 222.552 376.85 222.323C396.623 214.261 410.376 205.786 410.973 197.196C412.568 174.428 344.26 156.078 321.997 150.712ZM295.254 128.885C299.734 136.73 276.646 189 259.474 225.561C259.186 226.172 258.715 226.682 258.121 227.024C257.528 227.365 256.842 227.521 256.155 227.47C255.468 227.419 254.814 227.164 254.28 226.739C253.746 226.314 253.358 225.739 253.169 225.093C246.234 201.322 238.306 173.392 229.824 149.683C229.491 148.752 229.508 147.736 229.871 146.817C230.235 145.897 230.921 145.133 231.808 144.662C252.989 133.363 289.234 118.358 295.254 128.885ZM193.746 135.355C202.589 137.807 224.103 190.714 238.424 228.426C238.664 229.056 238.699 229.742 238.527 230.393C238.354 231.044 237.983 231.627 237.461 232.065C236.939 232.503 236.292 232.775 235.608 232.844C234.923 232.913 234.234 232.775 233.632 232.45C211.501 220.453 185.694 206.159 162.529 195.253C161.622 194.823 160.901 194.093 160.493 193.192C160.085 192.292 160.018 191.279 160.303 190.335C167.12 167.736 181.865 132.069 193.746 135.355ZM126.652 210.04C134.676 205.664 188.197 228.216 225.621 244.989C226.248 245.269 226.771 245.73 227.12 246.31C227.47 246.889 227.629 247.56 227.577 248.23C227.524 248.901 227.264 249.54 226.828 250.062C226.393 250.582 225.805 250.962 225.143 251.147C200.813 257.921 172.211 265.664 147.937 273.949C146.985 274.272 145.946 274.255 145.007 273.9C144.067 273.545 143.286 272.876 142.805 272.011C131.257 251.322 115.867 215.92 126.652 210.04ZM133.275 309.188C135.779 300.551 189.952 279.537 228.562 265.548C229.207 265.315 229.91 265.28 230.576 265.448C231.243 265.617 231.84 265.98 232.288 266.49C232.736 266.999 233.015 267.631 233.085 268.299C233.155 268.968 233.015 269.641 232.682 270.23C220.392 291.846 205.758 317.053 194.592 339.672C194.156 340.561 193.409 341.269 192.486 341.668C191.563 342.068 190.525 342.134 189.557 341.853C166.42 335.235 129.905 320.792 133.275 309.188ZM209.739 374.722C205.252 366.884 228.347 314.608 245.519 278.054C245.806 277.442 246.279 276.931 246.872 276.59C247.465 276.249 248.151 276.093 248.838 276.144C249.525 276.194 250.179 276.45 250.713 276.875C251.247 277.3 251.634 277.874 251.824 278.521C258.759 302.285 266.686 330.222 275.169 353.932C275.499 354.862 275.481 355.877 275.117 356.795C274.752 357.713 274.064 358.475 273.178 358.945C252.004 370.223 215.752 385.256 209.76 374.722H209.739ZM311.247 368.252C302.397 365.807 280.883 312.894 266.562 275.182C266.322 274.55 266.285 273.862 266.458 273.21C266.63 272.559 267.003 271.974 267.526 271.536C268.049 271.097 268.697 270.826 269.382 270.758C270.068 270.69 270.759 270.83 271.361 271.157C293.485 283.154 319.299 297.455 342.457 308.362C343.366 308.789 344.089 309.519 344.497 310.42C344.905 311.321 344.971 312.335 344.683 313.28C337.872 335.912 323.128 371.544 311.247 368.252ZM378.341 293.566C370.31 297.949 316.795 275.391 279.365 258.618C278.738 258.338 278.215 257.877 277.866 257.297C277.516 256.718 277.357 256.047 277.409 255.377C277.461 254.706 277.722 254.067 278.158 253.546C278.593 253.025 279.181 252.646 279.843 252.461C304.18 245.687 332.775 237.943 357.049 229.658C358.003 229.335 359.043 229.353 359.984 229.709C360.925 230.065 361.706 230.737 362.188 231.603C373.729 252.285 389.119 287.693 378.341 293.566ZM371.718 194.419C369.207 203.063 315.041 224.077 276.431 238.066C275.784 238.3 275.08 238.335 274.413 238.167C273.746 237.999 273.148 237.635 272.698 237.124C272.249 236.613 271.972 235.98 271.903 235.31C271.833 234.641 271.975 233.966 272.311 233.377C284.594 211.768 299.228 186.554 310.394 163.935C310.833 163.048 311.58 162.343 312.502 161.945C313.425 161.546 314.462 161.481 315.429 161.76C338.566 168.413 375.081 182.815 371.718 194.419Z"/></symbol>
+</defs></svg>
+<div class="app">
+  <header class="hd">
+    <div>
+      <div class="kick">Sleigh the Backlog <span>· Vercel x Factory</span></div>
+      <div class="ttl">Docs That <em>Run</em><small>Your README, run on a clean machine.</small></div>
+    </div>
+    <div class="marcas">
+      <span><svg class="lg"><use href="#lg-factory"/></svg>Factory</span><i>×</i>
+      <span><svg class="lg"><use href="#lg-vercel"/></svg>Vercel</span><i>·</i>
+      <span><svg class="lg"><use href="#lg-github"/></svg>GitHub</span>
+    </div>
+  </header>
+
+  <div class="bar">
+    <input id="url" value="" placeholder="https://github.com/owner/repo" aria-label="Repo link" readonly>
+    <button id="correr" title="Replay the run on this page">Run</button>
+    <button class="sec" id="rapido" title="Replay at 3x">Replay x3</button>
+    <span class="chip" id="sha">@ —</span>
+    <span class="chip estado" id="estado">Ready</span>
+    <span class="chip" id="reloj">00:00</span>
+    <span class="mock" id="modo">Loading</span>
+  </div>
+
+  <div class="rail">
+    <div class="pista">
+      <div class="cw" id="cw">
+        <svg viewBox="0 0 220 150" shape-rendering="crispEdges" aria-hidden="true">
+          <g fill="#D97757"><g class="la"><rect x="35" y="110" width="20" height="40"/><rect x="122" y="110" width="20" height="40"/></g><g class="lb"><rect x="78" y="110" width="20" height="40"/><rect x="165" y="110" width="20" height="40"/></g><path d="M35 0H185V35H220V80H185V112H35V80H0V35H35Z"/></g>
+          <g fill="#141413"><rect class="eye" x="52" y="22" width="18" height="18"/><rect class="eye" x="150" y="22" width="18" height="18"/></g>
+        </svg>
+        <div class="say" id="say"></div>
+      </div>
+    </div>
+    <div class="sts" id="sts"></div>
+  </div>
+
+  <main class="cols">
+    <section class="panel">
+      <div class="ph"><span class="kick">README steps</span><b id="cuenta"></b></div>
+      <div id="pasos"></div>
+      <div class="term" id="term"></div>
+    </section>
+    <section class="panel">
+      <div class="ph"><span class="kick">Live</span><b>the task's thread on Vercel Board</b></div>
+      <div class="feed" id="feed"></div>
+    </section>
+    <section class="panel">
+      <div class="ph"><span class="kick">Fix proposed by Factory</span><b id="dfile">README.md</b></div>
+      <pre class="diff" id="diff"></pre>
+      <div class="kv">
+        <span class="k">Reviewer</span><span id="rev"></span>
+        <span class="k">Re-run</span><span id="rer"></span>
+        <span class="k">Person</span><span id="per"></span>
+        <span class="k">Close</span><span id="pr"></span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ft">
+    <span class="flujo"><svg class="lg"><use href="#lg-factory"/></svg>Factory Droid → <svg class="lg"><use href="#lg-vercel"/></svg>AI Gateway → your Vercel team</span>
+    <span class="der"><span>Droid runs <b id="m1">0</b></span><span>Tokens <b id="m2">0</b></span><span>Model <b id="m3">—</b></span><span>Sandboxes <b id="m4">0</b></span></span>
+  </footer>
+</div>
+<script>
+// Docs That Run board. render(events) is a pure reducer over the task thread's events:
+// every message carries {run, estacion, paso, estado, detalle, ts} in its last ```json fence.
+const EST = [['Intake','vercel','Vercel Board'],['Steps','code','Code'],['Clean machine','vercel','Vercel Sandbox'],['Results','code','Code'],['Fix','factory','Factory Droid'],['Review','factory','Factory Droid'],['Re-run','vercel','Vercel Sandbox'],['Approval','tu','You'],['PR','github','GitHub']];
+const FEEDICO = ['vercel','code','vercel','code','factory','factory','vercel','tu','github'];
+const WHO = ['Board','Code','Sandbox','Code','Factory','Factory','Sandbox','You','GitHub'];
+const TERMINAL = new Set(['done','fail','skip','approved','stop']);
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const ico = (k) => k === 'code' ? '<span class="gl">{}</span>' : k === 'tu' ? '<svg class="lg" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4.5" fill="#141413"/><path d="M3 22c0-5 4-8.5 9-8.5s9 3.5 9 8.5z" fill="#141413"/></svg>' : `<svg class="lg"><use href="#lg-${k}"/></svg>`;
+const secs = (ms) => ms == null ? '' : ms < 1000 ? (ms / 1000).toFixed(1) + ' s' : Math.round(ms / 1000) + ' s';
+const mmss = (s) => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const fmt = (n) => Number(n || 0).toLocaleString('en-US');
+
+// ---- parse: Board messages -> events ----
+function parse(messages) {
+  const out = [];
+  for (const m of messages || []) {
+    const text = String(m.text || '');
+    // The last ```json fence; it runs to the message's last ``` so backticks inside the JSON can't cut it short.
+    let data = null;
+    const end = text.lastIndexOf('```');
+    for (let i = text.lastIndexOf('```json'); i >= 0 && data === null; i = text.lastIndexOf('```json', i - 1)) {
+      const body = text.indexOf('\n', i) + 1;
+      if (body > 0 && end > body) { try { data = JSON.parse(text.slice(body, end)); } catch { data = null; } }
+      if (i === 0) break;
+    }
+    const human = text.split('```')[0].trim().split('\n').filter(Boolean)[0] || '';
+    out.push({ id: m.id, at: Date.parse(m.at), by: m.by, human: human.replace(/[*_`]/g, ''), ...(data && Number.isInteger(data.estacion) ? data : { estacion: null }) });
+  }
+  return out;
+}
+
+// ---- reduce: events -> view state ----
+function reduce(events) {
+  const S = { rows: [], byId: {}, st: Array(9).fill(''), now: -1, last: null, repo: '', sha: '', fixture: false, counts: null, diff: null, note: null, files: [], model: null, tokens: 0, droid: 0, boxes: 0, review: null, rerun: null, person: null, pr: null, feed: [], t0: null, tN: null, running: null };
+  for (const e of events) {
+    if (S.t0 === null && !isNaN(e.at)) S.t0 = e.at;
+    if (!isNaN(e.at)) S.tN = e.at;
+    if (!e._partial) S.feed.push(e);
+    if (e.estacion === null) continue;
+    const d = e.detalle || {}, k = e.estacion;
+    S.last = e._partial ? { ...e, estado: 'start' } : e;
+    if (!e._partial && TERMINAL.has(e.estado)) S.st[k] = e.estado === 'skip' ? 'skip' : 'done';
+    else if (!S.st[k]) S.st[k] = 'now';
+    for (let i = 0; i < k; i++) if (!S.st[i]) S.st[i] = 'skip';
+    if (k === 0) { S.repo = d.repo || S.repo; S.sha = d.sha || S.sha; S.fixture = !!d.fixture; }
+    if (k === 1 && d.steps) { S.rows = d.steps.map((s) => ({ ...s, verdict: s.blocked ? 'BLOCKED' : 'QUEUED', out: s.blocked ? [s.blocked.why] : null })); S.byId = Object.fromEntries(S.rows.map((r) => [r.id, r])); }
+    if (k === 2 && e.estado === 'start') { S.boxes++; S.running = 'all'; }
+    if ((k === 2 || k === 6) && e.estado === 'done' && d.results) {
+      for (const r of d.results) {
+        const row = S.byId[r.id];
+        if (row) Object.assign(row, r, { before: k === 6 && row.verdict !== r.verdict ? row.verdict : row.before });
+        else { const nr = { ...r }; S.rows.push(nr); S.byId[r.id] = nr; }
+      }
+      S.running = e._running || null;
+      if (k === 6) S.rerun = { counts: d.counts || count(d.results), n: d.results.length };
+    }
+    if (k === 6 && e.estado === 'start') { S.boxes++; S.running = 'fails'; for (const r of S.rows) if (r.verdict === 'FAIL') { r.before = 'FAIL'; } }
+    if (k === 3 && d.counts) S.counts = d.counts;
+    if (k === 4) {
+      if (d.model) S.model = d.model;
+      if (e.estado === 'start') S.droid++;
+      if (e.estado === 'done') { S.diff = d.diff || ''; S.files = d.files || []; S.tokens += d.tokens || 0; S.summary = d.summary; }
+      if (e.estado === 'stop') { S.note = { kind: 'stop', reason: d.reason, evidence: d.evidence }; S.tokens += d.tokens || 0; }
+      if (e.estado === 'skip') S.note = { kind: 'skip', reason: d.reason };
+    }
+    if (k === 5) { if (e.estado === 'start') S.droid++; if (e.estado === 'done' || e.estado === 'fail') { S.review = { verdict: d.verdict, reason: d.reason }; S.tokens += d.tokens || 0; } if (e.estado === 'skip') S.review = { verdict: 'SKIP', reason: d.reason }; }
+    if (k === 7) S.person = e.estado === 'approved' ? { ok: true, by: d.by || e.by } : e.estado === 'fail' || e.estado === 'stop' ? { ok: false, by: d.by || e.by } : e.estado === 'skip' ? { skip: true, reason: d.reason } : { wait: true };
+    if (k === 8 && (d.url || e.estado === 'done')) S.pr = { url: d.url, title: d.title, estado: e.estado, reason: d.reason };
+  }
+  const L = S.last;
+  if (L) S.now = TERMINAL.has(L.estado) ? (L.estacion === 8 ? 9 : -1) : L.estacion;
+  return S;
+}
+function count(rs) { const c = { PASS: 0, FAIL: 0, BLOCKED: 0 }; for (const r of rs) if (c[r.verdict] !== undefined) c[r.verdict]++; return c; }
+
+// ---- paint ----
+let selId = null, follow = true, lastKey = '';
+function sayFor(S) {
+  const L = S.last; if (!L) return ['paste a repo link and hit Run', 0, ''];
+  const k = L.estacion, d = L.detalle || {}, done = TERMINAL.has(L.estado);
+  if (S.now === 9) return [S.pr && S.pr.url ? 'PR open, done' : 'done', 8, 'feliz'];
+  const c = S.counts;
+  const T = {
+    0: 'new task', 1: 'reading the README',
+    2: done ? 'ran every step' : 'clean machine',
+    3: c ? (c.FAIL ? `${c.FAIL} red` : c.BLOCKED ? `all green, ${c.BLOCKED} blocked` : 'all green') : 'counting',
+    4: L.estado === 'stop' ? 'doc is right, code is wrong' : L.estado === 'skip' ? 'nothing to fix' : done ? 'fix proposed' : 'Factory is on it',
+    5: done ? `reviewer: ${(S.review && S.review.verdict) || 'done'}` : 'second opinion',
+    6: done ? (S.rerun && S.rerun.counts.FAIL === 0 ? 'all green' : 'still red') : 'clean machine again',
+    7: L.estado === 'approved' ? 'approved' : L.estado === 'skip' ? 'nothing to approve' : 'your call',
+    8: 'opening the PR',
+  };
+  const modo = (k === 7 && L.estado === 'waiting') ? '' : done ? '' : 'corre';
+  return [T[k] || '', k, modo];
+}
+function paint(S, opts = {}) {
+  // stations
+  if (!$('st0')) $('sts').innerHTML = EST.map((e, i) => `<div class="st" id="st${i}"><div class="dot">${i + 1}</div><div class="nm">${e[0]}</div><div class="who">${ico(e[1])}${e[2]}</div></div>`).join('');
+  EST.forEach((_, i) => { const s = S.st[i]; $('st' + i).className = 'st' + (s === 'done' ? ' done' : s === 'skip' ? ' skip' : s === 'now' && S.now === i ? ' now' : s === 'now' ? ' done' : ''); });
+  const [say, n, modo] = sayFor(S);
+  const cw = $('cw'); cw.style.setProperty('--n', n); cw.className = 'cw' + (n >= 6 ? ' izq' : '') + (modo ? ' ' + modo : ''); $('say').textContent = say;
+  $('estado').textContent = !S.last ? 'Ready' : S.now === 9 ? 'Done · 9 of 9' : S.now >= 0 ? `Station ${S.now + 1} of 9 · ${EST[S.now][0]}` : `Station ${S.last.estacion + 1} of 9 · ${EST[S.last.estacion][0]} done`;
+  $('url').value = S.repo || '';
+  $('sha').textContent = '@ ' + (S.sha || '—') + (S.fixture ? ' · FIXTURE repo' : '');
+  // rows
+  $('pasos').innerHTML = S.rows.map((r) => {
+    const v = (S.running === 'all' && r.verdict === 'QUEUED') || (S.running === 'fails' && r.verdict === 'FAIL') || S.running === r.id ? 'RUNNING' : r.verdict;
+    const cls = { QUEUED: 'wait', RUNNING: 'run', PASS: 'pass', FAIL: 'fail', BLOCKED: 'blocked' }[v] || 'wait';
+    return `<div class="row${r.id === selId ? ' sel' : ''}" data-id="${esc(r.id)}"><span class="id">${esc(r.id)}</span><span class="src">${esc(r.src || '')}</span><span class="cmd" title="${esc(r.cmd)}">${esc(r.cmd)}</span><span class="badge b-${cls}">${v}</span><span class="t">${esc(secs(r.ms))}</span></div>`;
+  }).join('');
+  document.querySelectorAll('.row').forEach((el) => { el.onclick = () => { follow = false; selId = el.dataset.id; paintTerm(S); document.querySelectorAll('.row').forEach((x) => x.classList.toggle('sel', x === el)); }; });
+  const c = count(S.rows.filter((r) => r.verdict !== 'QUEUED'));
+  $('cuenta').textContent = S.rows.length ? (S.rows.some((r) => r.verdict !== 'QUEUED') ? `${c.PASS} PASS · ${c.FAIL} FAIL · ${c.BLOCKED} BLOCKED` : `${S.rows.length} steps`) : '';
+  if (follow) { const f = S.rows.find((r) => r.verdict === 'FAIL') || [...S.rows].reverse().find((r) => r.verdict !== 'QUEUED') || S.rows[0]; selId = f ? f.id : null; document.querySelectorAll('.row').forEach((x) => x.classList.toggle('sel', x.dataset.id === selId)); }
+  paintTerm(S);
+  // feed
+  const t0 = S.t0 || 0;
+  $('feed').innerHTML = S.feed.length ? S.feed.slice(-14).map((e) => { const k = e.estacion === null ? 'vercel' : FEEDICO[e.estacion]; const w = e.estacion === null ? 'Board' : WHO[e.estacion]; return `<div class="ev"><time>${isNaN(e.at) ? '' : mmss((e.at - t0) / 1000)}</time>${ico(k)}<span class="txt"><b>${w}</b>${esc(e.human)}</span></div>`; }).join('') : '<div class="vacio-feed">Waiting for the first message in the task thread.</div>';
+  // diff
+  $('dfile').textContent = (S.files && S.files[0]) || 'README.md';
+  if (S.diff) {
+    $('diff').innerHTML = S.diff.split('\n').filter((l) => !/^(---|\+\+\+|diff --git|index )/.test(l)).map((l) => `<span class="${l.startsWith('@@') ? 'hunk' : l.startsWith('+') ? 'mas' : l.startsWith('-') ? 'menos' : 'ctx'}">${esc(l) || ' '}</span>`).join('');
+  } else if (S.note && S.note.kind === 'stop') {
+    $('diff').innerHTML = `<div class="nota"><b>No change proposed</b>${esc(S.note.reason || '')}${S.note.evidence ? '\n\nEvidence: ' + esc(S.note.evidence) : ''}</div>`;
+  } else if (S.note && S.note.kind === 'skip') {
+    $('diff').innerHTML = `<span class="vacio">No change proposed: ${esc(S.note.reason || 'nothing failed.')}</span>`;
+  } else if (S.st[4] === 'now') {
+    $('diff').innerHTML = '<span class="vacio">The Droid is reading the error and the repo…</span>';
+  } else {
+    $('diff').innerHTML = '<span class="vacio">Shows up when a step fails: the smallest change to the README that makes it pass.</span>';
+  }
+  // kv
+  const kv = (id, cls, html) => { $(id).className = cls; $(id).innerHTML = html; };
+  if (S.review) kv('rev', S.review.verdict === 'PASS' ? 'si' : S.review.verdict === 'SKIP' ? 'pend' : 'no', esc(S.review.verdict === 'SKIP' ? 'not needed' : `${S.review.verdict}${S.review.reason ? ' · ' + S.review.reason : ''}`));
+  else kv('rev', 'pend', S.st[5] === 'now' ? 'reviewing…' : 'waiting');
+  if (S.rerun) { const r = S.rerun.counts; kv('rer', r.FAIL === 0 ? 'si' : 'no', esc(r.FAIL === 0 ? `${r.PASS} of ${S.rerun.n} green on a new machine` : `${r.FAIL} still failing on a new machine`)); }
+  else kv('rer', 'pend', S.st[6] === 'skip' ? 'not needed' : S.st[6] === 'now' ? 'running…' : 'waiting');
+  if (S.person) kv('per', S.person.ok ? 'si' : S.person.skip ? 'pend' : S.person.wait ? '' : 'no', esc(S.person.ok ? `Approved by ${S.person.by || 'the owner'}` : S.person.skip ? 'not needed' : S.person.wait ? 'Waiting · approve it on Vercel Board' : `Rejected by ${S.person.by || 'the owner'}`));
+  else kv('per', 'pend', S.st[7] === 'skip' ? 'not needed' : 'waiting');
+  if (S.pr && S.pr.url) kv('pr', 'si', `<a href="${esc(S.pr.url)}" target="_blank" rel="noopener">${esc(S.pr.url.replace('https://github.com/', ''))}</a> · task closed`);
+  else if (S.pr) kv('pr', 'pend', esc(S.pr.reason || 'closed without a PR'));
+  else kv('pr', 'pend', S.st[8] === 'skip' ? 'not needed' : 'waiting');
+  // metrics
+  $('m1').textContent = S.droid; $('m2').textContent = fmt(S.tokens); $('m3').textContent = S.model ? S.model.replace(/ via Vercel AI Gateway$/, '') : '—'; $('m4').textContent = S.boxes;
+  // clock
+  if (!opts.clock) $('reloj').textContent = S.t0 && S.tN ? mmss((S.tN - S.t0) / 1000) : '00:00';
+}
+function paintTerm(S) {
+  const r = S.rows.find((x) => x.id === selId);
+  if (!r) { $('term').innerHTML = '<span class="h">Pick a step to see its exact command, exit code and output.</span>'; return; }
+  const running = (S.running === 'all' && r.verdict === 'QUEUED') || (S.running === 'fails' && r.verdict === 'FAIL') || S.running === r.id;
+  const cls = r.verdict === 'FAIL' ? 'err' : r.verdict === 'BLOCKED' ? 'blk' : 'okl';
+  let h = `<span class="h"># ${esc(r.src || '')}</span>\n$ ${esc(r.cmd)}\n`;
+  if (running) h += '<span class="h">running…</span>';
+  else if (r.verdict === 'QUEUED') h += '<span class="h">queued</span>';
+  else { h += (r.out || []).map((l) => `<span class="${cls}">${esc(l)}</span>`).join('\n'); if (r.exit !== null && r.exit !== undefined) h += `\n<span class="${cls}">exit ${r.exit}</span>`; if (r.before) h += `\n<span class="h">(${r.before} before the fix)</span>`; }
+  $('term').innerHTML = h;
+}
+
+// ---- sources: fixture file, live thread, replay ----
+const q = new URLSearchParams(location.search);
+const FIXTURE = q.has('fixture');
+let all = [], timers = [], replaying = false, poller = null;
+function setMode(t, cls) { const m = $('modo'); m.textContent = t; m.className = 'mock' + (cls ? ' ' + cls : ''); }
+async function load() {
+  const url = FIXTURE ? 'runs/fixture/board.json' : '/api/thread' + (q.get('run') ? '?run=' + encodeURIComponent(q.get('run')) : '');
+  const r = await fetch(url, { cache: 'no-store' });
+  const j = await r.json();
+  if (!r.ok || j.error) throw new Error(j.error || r.status);
+  return parse(j.messages || []);
+}
+function frames(events) {
+  // For replay: a results event becomes one frame per step, so rows fill in one by one.
+  const F = [];
+  for (const e of events) {
+    const d = e.detalle || {};
+    if ((e.estacion === 2 || e.estacion === 6) && e.estado === 'done' && Array.isArray(d.results) && d.results.length > 1) {
+      d.results.forEach((r, i) => {
+        F.push({ ...e, _partial: true, _running: r.id, detalle: { ...d, results: d.results.slice(0, i) } , _wait: i === 0 ? 500 : 650 });
+      });
+      F.push({ ...e, _wait: 650 });
+    } else F.push({ ...e, _wait: 1200 });
+  }
+  return F;
+}
+function replay(vel = 1) {
+  stopReplay(); replaying = true; follow = true; selId = null;
+  if (poller) { clearInterval(poller); poller = null; }
+  setMode(FIXTURE ? 'FIXTURE · sample data · replay' : 'Replay of a real run', FIXTURE ? '' : 'replay');
+  const F = frames(all); let at = 0; const t0 = Date.now();
+  paint(reduce([]));
+  const tick = setInterval(() => { $('reloj').textContent = mmss((Date.now() - t0) * vel / 1000); }, 250); timers.push(tick);
+  F.forEach((f, i) => { at += f._wait / vel; timers.push(setTimeout(() => {
+    const shown = F.slice(0, i + 1).filter((x, j) => !x._partial || j === i);
+    paint(reduce(shown), { clock: true });
+    if (i === F.length - 1) { clearInterval(tick); replaying = false; document.body.dataset.done = '1'; if (!FIXTURE) startLive(); }
+  }, at)); });
+}
+function stopReplay() { timers.forEach((t) => { clearTimeout(t); clearInterval(t); }); timers = []; replaying = false; }
+function startLive() {
+  if (FIXTURE || poller) return;
+  setMode('Live · Vercel Board', 'live');
+  poller = setInterval(async () => { if (replaying) return; try { all = await load(); const key = all.map((e) => e.id).join(','); if (key !== lastKey) { lastKey = key; paint(reduce(all)); } } catch { setMode('Board unreachable · retrying', ''); } }, 2000);
+}
+$('correr').onclick = () => replay(1);
+$('rapido').onclick = () => replay(3);
+(async () => {
+  paint(reduce([]));
+  try { all = await load(); } catch (e) { setMode(FIXTURE ? 'FIXTURE missing' : 'Board unreachable', ''); all = []; }
+  lastKey = all.map((e) => e.id).join(',');
+  if (q.has('replay') || q.has('auto')) { replay(Number(q.get('replay') || q.get('auto')) || 1); return; }
+  if (FIXTURE) setMode('FIXTURE · sample data', '');
+  paint(reduce(all));
+  startLive();
+})();
+</script>
+</body>
+</html>

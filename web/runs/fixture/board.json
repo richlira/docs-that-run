@@ -1,0 +1,90 @@
+{
+  "taskId": "fixture_1",
+  "fixture": true,
+  "messages": [
+    {
+      "id": "fixture_1",
+      "text": "FIXTURE: Check README of richlira/dtr-sample-red @ 8a1def7\n\n```json\n{\"run\":\"fixture-red\",\"estacion\":0,\"paso\":null,\"estado\":\"start\",\"detalle\":{\"repo\":\"https://github.com/richlira/dtr-sample-red\",\"sha\":\"8a1def7\",\"doc\":\"README.md\",\"fixture\":true},\"ts\":\"2026-12-13T23:40:00.000Z\"}\n```",
+      "at": "2026-12-13T23:40:00.000Z",
+      "by": "docs-that-run"
+    },
+    {
+      "id": "fixture_2",
+      "text": "FIXTURE: 5 steps extracted from README.md. No model involved\n\n```json\n{\"run\":\"fixture-red\",\"estacion\":1,\"paso\":null,\"estado\":\"done\",\"detalle\":{\"steps\":[{\"id\":\"S1\",\"src\":\"README.md:10\",\"cmd\":\"git clone https://github.com/richlira/dtr-sample-red\"},{\"id\":\"S2\",\"src\":\"README.md:11\",\"cmd\":\"cd dtr-sample-red\"},{\"id\":\"S3\",\"src\":\"README.md:17\",\"cmd\":\"npm run build\"},{\"id\":\"S4\",\"src\":\"README.md:23\",\"cmd\":\"npm test\"},{\"id\":\"S5\",\"src\":\"README.md:29\",\"cmd\":\"node bin/greet.js --name Ada\"}]},\"ts\":\"2026-12-13T23:40:03.000Z\"}\n```",
+      "at": "2026-12-13T23:40:03.000Z",
+      "by": "docs-that-run"
+    },
+    {
+      "id": "fixture_3",
+      "text": "FIXTURE: Fresh Sandbox, not persistent. Clean image, no credentials\n\n```json\n{\"run\":\"fixture-red\",\"estacion\":2,\"paso\":null,\"estado\":\"start\",\"detalle\":{\"sandbox\":\"sbx_fixture1\"},\"ts\":\"2026-12-13T23:40:06.000Z\"}\n```",
+      "at": "2026-12-13T23:40:06.000Z",
+      "by": "docs-that-run"
+    },
+    {
+      "id": "fixture_4",
+      "text": "FIXTURE: Ran 5 steps in one shell, in order\n\n```json\n{\"run\":\"fixture-red\",\"estacion\":2,\"paso\":null,\"estado\":\"done\",\"detalle\":{\"sandbox\":\"sbx_fixture1\",\"machine\":{\"os\":\"Ubuntu 26.04.1 LTS\",\"node\":\"v24.24.0\",\"arch\":\"x86_64\"},\"results\":[{\"id\":\"S1\",\"src\":\"README.md:10\",\"cmd\":\"git clone https://github.com/richlira/dtr-sample-red\",\"verdict\":\"PASS\",\"exit\":0,\"ms\":8,\"out\":[\"Cloning into 'dtr-sample-red'...\",\"done.\"]},{\"id\":\"S2\",\"src\":\"README.md:11\",\"cmd\":\"cd dtr-sample-red\",\"verdict\":\"PASS\",\"exit\":0,\"ms\":5,\"out\":[]},{\"id\":\"S3\",\"src\":\"README.md:17\",\"cmd\":\"npm run build\",\"verdict\":\"FAIL\",\"exit\":1,\"ms\":72,\"out\":[\"npm error Missing script: \\\"build\\\"\",\"npm error\",\"npm error To see a list of scripts, run:\",\"npm error   npm run\",\"npm error A complete log of this run can be found in: /vercel/.npm/_logs/2026-12-13T23_14_54_706Z-debug-0.log\"]},{\"id\":\"S4\",\"src\":\"README.md:23\",\"cmd\":\"npm test\",\"verdict\":\"PASS\",\"exit\":0,\"ms\":185,\"out\":[\"ok 1 - greets with --who\",\"  ---\",\"  duration_ms: 18.49268\",\"  type: 'test'\",\"  ...\",\"1..1\",\"# tests 1\",\"# suites 0\",\"# pass 1\",\"# fail 0\",\"# cancelled 0\",\"# skipped 0\",\"# todo 0\",\"# duration_ms 73.367488\"]},{\"id\":\"S5\",\"src\":\"README.md:29\",\"cmd\":\"node bin/greet.js --name Ada\",\"verdict\":\"FAIL\",\"exit\":2,\"ms\":21,\"out\":[\"greet: unknown option '--name'\",\"usage: greet [--who NAME]\"]}]},\"ts\":\"2026-12-13T23:40:19.000Z\"}\n```",
+      "at": "2026-12-13T23:40:19.000Z",
+      "by": "docs-that-run"
+    },
+    {
+      "id": "fixture_5",
+      "text": "FIXTURE: 3 PASS, 2 FAIL, 0 BLOCKED. Results written inside the Sandbox, sha256 verified\n\n```json\n{\"run\":\"fixture-red\",\"estacion\":3,\"paso\":null,\"estado\":\"done\",\"detalle\":{\"counts\":{\"PASS\":3,\"FAIL\":2,\"BLOCKED\":0},\"sha256\":\"58ea3f62f82951649738cfcca065d2cea2e5195cad0d6d79af00c341d36b2490\"},\"ts\":\"2026-12-13T23:40:21.000Z\"}\n```",
+      "at": "2026-12-13T23:40:21.000Z",
+      "by": "docs-that-run"
+    },
+    {
+      "id": "fixture_6",
+      "text": "FIXTURE: Droid with the doc-fix skill reads the S3 and S5 errors, package.json and bin/greet.js\n\n```json\n{\"run\":\"fixture-red\",\"estacion\":4,\"paso\":null,\"estado\":\"start\",\"detalle\":{\"model\":\"claude-sonnet-5-5 via Vercel AI Gateway\",\"steps\":[\"S3\",\"S5\"]},\"ts\":\"2026-12-13T23:40:23.000Z\"}\n```",
+      "at": "2026-12-13T23:40:23.000Z",
+      "by": "docs-that-run"
+    },
+    {
+      "id": "fixture_7",
+      "text": "FIXTURE: Proposes 2 lines in README.md: the script is compile now, and the flag is --who. No code touched\n\n```json\n{\"run\":\"fixture-red\",\"estacion\":4,\"paso\":null,\"estado\":\"done\",\"detalle\":{\"model\":\"claude-sonnet-5-5 via Vercel AI Gateway\",\"diff\":\"--- a/README.md\\n+++ b/README.md\\n@@ -14,7 +14,7 @@\\n ## Build\\n \\n \\u0060\\u0060\\u0060bash\\n-npm run build\\n+npm run compile\\n \\u0060\\u0060\\u0060\\n \\n ## Test\\n@@ -26,7 +26,7 @@\\n ## Usage\\n \\n \\u0060\\u0060\\u0060bash\\n-node bin/greet.js --name Ada\\n+node bin/greet.js --who Ada\\n \\u0060\\u0060\\u0060\\n \\n It prints \\u0060Hello, Ada!\\u0060.\",\"files\":[\"README.md\"],\"tokens\":24100,\"summary\":\"npm run build -> npm run compile (package.json has no build script); --name -> --who (bin/greet.js exits 2 on --name)\"},\"ts\":\"2026-12-13T23:41:01.000Z\"}\n```",
+      "at": "2026-12-13T23:41:01.000Z",
+      "by": "docs-that-run"
+    },
+    {
+      "id": "fixture_8",
+      "text": "FIXTURE: fix-reviewer droid, read-only: checks the step, the evidence and the diff\n\n```json\n{\"run\":\"fixture-red\",\"estacion\":5,\"paso\":null,\"estado\":\"start\",\"detalle\":{\"model\":\"claude-sonnet-5-5 via Vercel AI Gateway\"},\"ts\":\"2026-12-13T23:41:04.000Z\"}\n```",
+      "at": "2026-12-13T23:41:04.000Z",
+      "by": "docs-that-run"
+    },
+    {
+      "id": "fixture_9",
+      "text": "FIXTURE: Reviewer: PASS\n\n```json\n{\"run\":\"fixture-red\",\"estacion\":5,\"paso\":null,\"estado\":\"done\",\"detalle\":{\"verdict\":\"PASS\",\"reason\":\"minimal, cites the error output, README only\",\"tokens\":15800},\"ts\":\"2026-12-13T23:41:28.000Z\"}\n```",
+      "at": "2026-12-13T23:41:28.000Z",
+      "by": "docs-that-run"
+    },
+    {
+      "id": "fixture_10",
+      "text": "FIXTURE: Fresh Sandbox. Runs the patched README from the top\n\n```json\n{\"run\":\"fixture-red\",\"estacion\":6,\"paso\":null,\"estado\":\"start\",\"detalle\":{\"sandbox\":\"sbx_fixture2\"},\"ts\":\"2026-12-13T23:41:30.000Z\"}\n```",
+      "at": "2026-12-13T23:41:30.000Z",
+      "by": "docs-that-run"
+    },
+    {
+      "id": "fixture_11",
+      "text": "FIXTURE: Re-run: 5 of 5 PASS. S3 and S5 failed before, they pass now\n\n```json\n{\"run\":\"fixture-red\",\"estacion\":6,\"paso\":null,\"estado\":\"done\",\"detalle\":{\"sandbox\":\"sbx_fixture2\",\"results\":[{\"id\":\"S1\",\"src\":\"README.md:10\",\"cmd\":\"git clone https://github.com/richlira/dtr-sample-red\",\"verdict\":\"PASS\",\"exit\":0,\"ms\":8,\"out\":[\"Cloning into 'dtr-sample-red'...\",\"done.\"]},{\"id\":\"S2\",\"src\":\"README.md:11\",\"cmd\":\"cd dtr-sample-red\",\"verdict\":\"PASS\",\"exit\":0,\"ms\":5,\"out\":[]},{\"id\":\"S3\",\"src\":\"README.md:17\",\"cmd\":\"npm run compile\",\"verdict\":\"PASS\",\"exit\":0,\"ms\":70,\"out\":[\"> dtr-sample-red@1.1.0 compile\",\"> node scripts/compile.js\",\"compiled to dist/greet.txt\"]},{\"id\":\"S4\",\"src\":\"README.md:23\",\"cmd\":\"npm test\",\"verdict\":\"PASS\",\"exit\":0,\"ms\":185,\"out\":[\"ok 1 - greets with --who\",\"  ---\",\"  duration_ms: 18.49268\",\"  type: 'test'\",\"  ...\",\"1..1\",\"# tests 1\",\"# suites 0\",\"# pass 1\",\"# fail 0\",\"# cancelled 0\",\"# skipped 0\",\"# todo 0\",\"# duration_ms 73.367488\"]},{\"id\":\"S5\",\"src\":\"README.md:29\",\"cmd\":\"node bin/greet.js --who Ada\",\"verdict\":\"PASS\",\"exit\":0,\"ms\":40,\"out\":[\"Hello, Ada!\"]}],\"counts\":{\"PASS\":5,\"FAIL\":0,\"BLOCKED\":0}},\"ts\":\"2026-12-13T23:41:44.000Z\"}\n```",
+      "at": "2026-12-13T23:41:44.000Z",
+      "by": "docs-that-run"
+    },
+    {
+      "id": "fixture_12",
+      "text": "FIXTURE: The task is waiting for a person to approve the diff\n\n```json\n{\"run\":\"fixture-red\",\"estacion\":7,\"paso\":null,\"estado\":\"waiting\",\"detalle\":{},\"ts\":\"2026-12-13T23:41:46.000Z\"}\n```",
+      "at": "2026-12-13T23:41:46.000Z",
+      "by": "docs-that-run"
+    },
+    {
+      "id": "fixture_13",
+      "text": "FIXTURE: Rich approved the change\n\n```json\n{\"run\":\"fixture-red\",\"estacion\":7,\"paso\":null,\"estado\":\"approved\",\"detalle\":{\"by\":\"Rich\"},\"ts\":\"2026-12-13T23:42:11.000Z\"}\n```",
+      "at": "2026-12-13T23:42:11.000Z",
+      "by": "Rich"
+    },
+    {
+      "id": "fixture_14",
+      "text": "FIXTURE: PR opened in richlira/dtr-sample-red, linking this run. Task closed\n\n```json\n{\"run\":\"fixture-red\",\"estacion\":8,\"paso\":null,\"estado\":\"done\",\"detalle\":{\"url\":\"https://github.com/richlira/dtr-sample-red/pull/1\",\"title\":\"Fix stale README steps (FIXTURE)\"},\"ts\":\"2026-12-13T23:42:20.000Z\"}\n```",
+      "at": "2026-12-13T23:42:20.000Z",
+      "by": "docs-that-run"
+    }
+  ]
+}

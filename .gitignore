@@ -1,0 +1,22 @@
+# never in the repo or the deployment
+SPEC.md
+spec-fuente.html
+PROMPT-*.md
+*.otf
+*.ttf
+*.woff
+*.woff2
+.env
+.env.local
+.env*.local
+# local scratch
+work/
+node_modules/
+.vercel/
+.claude/
+# own GitHub repos (richlira/dtr-sample-*), not part of this repo
+fixtures/
+# design mockup and brand files, kept local
+maqueta-tablero.html
+logos/
+inputs/
