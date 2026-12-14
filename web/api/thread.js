@@ -7,7 +7,10 @@ const team = board();
 // Fixed channel: never taken from the request, so this public route can't read the rest of the board.
 const CHANNEL = 'docs-that-run';
 const ID = /^[A-Za-z0-9_:.-]{1,200}$/;
-const HEADERS = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, s-maxage=2, stale-while-revalidate=5' };
+// CORS open on purpose: this route is public and read-only, and the Muse Charm Space reads it from another origin.
+const HEADERS = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, s-maxage=2, stale-while-revalidate=5', 'access-control-allow-origin': '*' };
+// Tasks whose first line has this tag are sync tests: they never become the page's default run.
+const TEST = /\[sync test\]/i;
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: HEADERS });
 const view = (m) => ({ id: m.id, text: m.text, at: m.createdAt, by: m.author?.name || m.author?.handle || m.by?.profile || null });
@@ -19,7 +22,7 @@ export async function GET(request) {
     if (!id) {
       const page = await team.channel(CHANNEL).messages({ limit: 200 });
       const live = page.messages.filter((m) => !m.deleted);
-      const roots = live.filter((m) => m.re === null);
+      const roots = live.filter((m) => m.re === null && !TEST.test(m.text || ''));
       const last = roots.at(-1) ?? live.at(-1);
       if (!last) return json({ taskId: null, messages: [] });
       id = last.re ?? last.id;
